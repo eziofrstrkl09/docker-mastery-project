@@ -21,6 +21,9 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 # ---------- Stage 2: Runtime ----------
 FROM python:3.12-alpine
 
+# Patch base OS packages (resolves krb5-libs & openssl CVEs flagged by Trivy)
+RUN apk update && apk upgrade --no-cache
+
 WORKDIR /app
 
 # Create a dedicated, unprivileged user to run the app
@@ -43,4 +46,3 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-
